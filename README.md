@@ -21,7 +21,9 @@ config/
 protocols/
   test/                         # fixed DAPS-NII, EARS, TSP, and VCTK test protocols
   gender/                       # fixed gender-balanced protocols
+  daps_segments.csv             # sample ranges in the original DAPS clean recordings
 scripts/
+  prepare_daps_segments.py      # reconstruct the DAPS clips used by the protocols
   render_dataset.py             # offline rendering to WAV + manifest
   check_reproducibility.py      # local deterministic rendering check
 voxeffects/
@@ -196,6 +198,22 @@ Placeholder dataset roots used in the published CSVs:
 - `/datasets/EARS`
 - `/datasets/TSP-Speech-Database`
 - `/datasets/CSTR_VCTK-Corpus`
+
+### Prepare the DAPS Clips
+
+The DAPS rows refer to clips prepared by the lab under `clean-manual-segmented/`. The original DAPS release supplies the full recordings. [Download DAPS from Zenodo](https://doi.org/10.5281/zenodo.4660670).
+
+[daps_segments.csv](protocols/daps_segments.csv) covers all 60 unique DAPS clips across the main test list and the two gender-balanced lists. Each row identifies a full-length `*_clean.wav` and a zero-based sample range at 44.1 kHz. The start is inclusive and the end is exclusive. Divide either offset by `sample_rate` to get seconds.
+
+From the repository root, point `--clean-dir` at the extracted DAPS directory containing the full-length `*_clean.wav` files and choose a local output root.
+
+```bash
+python scripts/prepare_daps_segments.py \
+  --clean-dir /path/to/daps/clean \
+  --output-root /path/to/Adobe_DAPS
+```
+
+The script verifies each source slice against a PCM checksum and writes it at the path expected by the protocols. Map `/datasets/Adobe_DAPS` to `/path/to/Adobe_DAPS` via `--path-prefix-map` or `path_prefix_map` when loading or rendering the clips.
 
 ## Reproducibility
 
